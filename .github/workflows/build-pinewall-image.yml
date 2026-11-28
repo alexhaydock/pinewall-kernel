@@ -1,0 +1,36 @@
+---
+name: build-pinewall-kernel
+
+on:
+  workflow_dispatch:
+  push:
+
+permissions:
+  contents: write
+
+jobs:
+  build_kernel:
+    name: Build Pinewall kernel
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Configure build name based on current date
+        run: |
+          echo "BUILDNAME=pinewall-$(date +%Y%m%d-%H%M)" >> "$GITHUB_ENV"
+
+      - name: Build blank vars store
+        run: bash build.sh
+
+      - name: Verify kernel build 
+        run: sha256sum --check --status CHECKSUMS.sha256
+
+      - name: Push image as a GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ env.BUILDNAME }}
+          name: Release ${{ env.BUILDNAME }}
+          files: |
+            build/.config
+            build/vmlinux
