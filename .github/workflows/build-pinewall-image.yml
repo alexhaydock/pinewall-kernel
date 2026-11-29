@@ -32,5 +32,5 @@ jobs:
           tag_name: ${{ env.BUILDNAME }}
           name: Release ${{ env.BUILDNAME }}
           files: |
-            build/.config
+            build/config
             build/vmlinux
