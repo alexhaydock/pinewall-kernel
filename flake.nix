@@ -2,7 +2,7 @@
   description = "Pinewall Kernel";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/26.11";
   };
 
   outputs = { self, nixpkgs }:
@@ -24,11 +24,13 @@
 
         let
           # Define kernel version, download path and Alpine configs to use
-          version = "7.3.3";
+          version = "7.3.7";
 
+          # Handy placeholder line to use when rev-ing hashes
+          # sha256 = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
           src = pkgs.fetchurl {
             url = "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-${version}.tar.xz";
-            sha256 = "sha256-ecZt3mbNlod/zej302rslGsfQj0rl7WnsXUbdcdk89E=";
+            sha256 = "sha256-xMu5DBL5DVnkkyC5qwtee33gwV3Vbt5bwMgboWsw5Z0=";
           };
 
           # https://github.com/alpinelinux/aports/blob/master/main/linux-lts/virt.x86_64.config
