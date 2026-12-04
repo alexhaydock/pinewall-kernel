@@ -23,7 +23,7 @@
         in
 
         let
-          # Define kernel version, download path and Alpine configs to use
+          # Define kernel version and download path
           version = "7.3.7";
 
           # Handy placeholder line to use when rev-ing hashes
@@ -33,10 +33,9 @@
             sha256 = "sha256-xMu5DBL5DVnkkyC5qwtee33gwV3Vbt5bwMgboWsw5Z0=";
           };
 
-          # https://github.com/alpinelinux/aports/blob/master/main/linux-lts/virt.x86_64.config
-          kernelConfig = pkgs.fetchurl {
-            url = "https://raw.githubusercontent.com/alpinelinux/aports/c500af849df189c105f94973015f8f11270a7e75/main/linux-lts/virt.x86_64.config";
-            sha256 = "sha256-BCYTUSdPhMSS0O773LEtba9e0Uj8p7krqbs/ILE3J+A=";
+          kernelConfig = builtins.path {
+            path = ./.config;
+            name = ".config";
           };
         in
         {
@@ -78,39 +77,10 @@
               configurePhase = ''
                 runHook preConfigure
 
-                # Patch shebangs in config scripts so they run under Nix
-                patchShebangs scripts/config
-
-                # Import and configure Alpine's linux-virt config based on our arch
+                # Import config into build environment
                 cp -fv ${kernelConfig} .config
-                make olddefconfig
 
-                # Disable kernel modules for reproducibility's sake
-                scripts/config --disable MODULES
-                make olddefconfig
-
-                # Disable a bunch of other flags that might impact reproducibility
-                scripts/config --disable DEBUG_INFO
-                scripts/config --disable GCC_PLUGINS
-                scripts/config --disable IKCONFIG
-                scripts/config --disable IKHEADERS
-                scripts/config --disable LOCALVERSION_AUTO
-                scripts/config --disable STACK_VALIDATION
-                scripts/config --disable SYSTEM_REVOCATION_KEYS
-                scripts/config --disable SYSTEM_TRUSTED_KEYS
-                make olddefconfig
-
-                # Enable PPPoE support which is not part of the linux-virt
-                # config by default
-                scripts/config --enable PPPOE
-
-                # Enable/configure some aesthetic tweaks
-                scripts/config --enable LOGO
-                scripts/config --set-str DEFAULT_HOSTNAME "pinewall"
-                scripts/config --set-str LOCALVERSION "-pinewall"
-                make olddefconfig
-
-                # Run make olddefconfig again just to make sure
+                # Run make olddefconfig just to make sure
                 # See: https://github.com/NixOS/nixpkgs/blob/09eb77e94fa25202af8f3e81ddc7353d9970ac1b/pkgs/os-specific/linux/kernel/generate-config.pl#L128-L132
                 make olddefconfig
 
