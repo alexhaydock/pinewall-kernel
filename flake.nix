@@ -24,13 +24,13 @@
 
         let
           # Define kernel version and download path
-          version = "7.3.7";
+          version = "7.3.8";
 
           # Handy placeholder line to use when rev-ing hashes
           # sha256 = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
           src = pkgs.fetchurl {
             url = "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-${version}.tar.xz";
-            sha256 = "sha256-xMu5DBL5DVnkkyC5qwtee33gwV3Vbt5bwMgboWsw5Z0=";
+            sha256 = "sha256-kuEY837JlxuyD5EUTMWQf6xK94mfYBCWgc4kYuDiLuw=";
           };
 
           kernelConfig = builtins.path {
