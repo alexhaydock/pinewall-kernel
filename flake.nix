@@ -11,7 +11,6 @@
 
       supportedSystems = [
         "x86_64-linux"
-        "aarch64-linux"
       ];
 
       forAllSystems = lib.genAttrs supportedSystems;
@@ -20,23 +19,24 @@
       packages = forAllSystems (system:
         let
           pkgs = import nixpkgs { inherit system; };
-        in
 
-        let
-          # Define kernel version and download path
-          version = "7.3.9";
+          # Define kernel version
+          version = "7.4-rc7";
+
+          # Calculate kernel download URL and hash
+          src = pkgs.fetchurl {
+            url =
+              if builtins.match ".*rc.*" version != null then
+                "https://git.kernel.org/torvalds/t/linux-${version}.tar.gz"
+              else
+                "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-${version}.tar.xz";
 
           # Handy placeholder line to use when rev-ing hashes
           # sha256 = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
-          src = pkgs.fetchurl {
-            url = "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-${version}.tar.xz";
-            sha256 = "sha256-C042r/po3P6F/uRXXhdgBg+/XUexeU1j+VCcGl3MNK4=";
+            sha256 = "sha256-zS3PCwnih9gtQAiX24IIgvh+ejtIJNjqWFE+DUGg8OQ=";
           };
 
-          kernelConfig = builtins.path {
-            path = ./.config;
-            name = ".config";
-          };
+          kernelConfig = ./.config;
         in
         {
           pinewall-kernel =
@@ -93,6 +93,7 @@
 
                 make \
                 -j$NIX_BUILD_CORES \
+                ARCH=x86 \
                 V=0 \
                 bzImage
 
