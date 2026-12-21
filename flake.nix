@@ -21,7 +21,7 @@
           pkgs = import nixpkgs { inherit system; };
 
           # Define kernel version
-          version = "7.4-rc7";
+          version = "7.4";
 
           # Calculate kernel download URL and hash
           src = pkgs.fetchurl {
@@ -33,7 +33,7 @@
 
           # Handy placeholder line to use when rev-ing hashes
           # sha256 = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
-            sha256 = "sha256-zS3PCwnih9gtQAiX24IIgvh+ejtIJNjqWFE+DUGg8OQ=";
+            sha256 = "sha256-WeSkSScQEgwru7QwiiMBN9QOXDrd/aZW70QxU/AsXbY=";
           };
 
           kernelConfig = ./.config;
